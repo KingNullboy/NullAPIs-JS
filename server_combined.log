@@ -1,0 +1,40 @@
+[2026-04-13T20:02:21.063Z] INFO: Server operational on port 3000
+[2026-04-13T20:02:21.076Z] INFO: Database initialized and tables verified.
+[2026-04-13T20:02:21.898Z] INFO: GET /api/posts?sub=index - IP: 165.29.52.254
+[2026-04-13T20:09:03.942Z] INFO: Database initialized and tables verified.
+[2026-04-13T20:09:03.953Z] INFO: Server operational on port 3000
+[2026-04-13T20:09:04.900Z] INFO: GET /api/posts?sub=index - IP: 165.29.52.254
+[2026-04-13T20:09:07.061Z] INFO: POST /api/logout - IP: 165.29.52.254
+[2026-04-13T20:09:07.710Z] INFO: GET /api/posts?sub=index - IP: 165.29.52.254
+[2026-04-13T20:09:12.325Z] INFO: POST /api/login - IP: 165.29.52.254
+[2026-04-13T20:09:12.464Z] INFO: Login successful: knb2012
+[2026-04-13T20:09:13.110Z] INFO: GET /api/posts?sub=index - IP: 165.29.52.254
+[2026-04-13T20:46:28.751Z] INFO: GET /api/.env - IP: 185.177.72.61
+[2026-04-13T20:46:56.352Z] INFO: GET /api/.git/config - IP: 185.177.72.61
+[2026-04-13T21:46:10.899Z] INFO: Database initialized and tables verified.
+[2026-04-13T21:46:10.907Z] INFO: VoxelOps logic attached to /api/voxelops
+[2026-04-13T21:46:10.914Z] INFO: Main Server operational on port 3000
+[2026-04-13T22:27:59.447Z] INFO: Database initialized and tables verified.
+[2026-04-13T22:28:01.352Z] INFO: Database initialized and tables verified.
+[2026-04-13T22:28:03.120Z] INFO: Database initialized and tables verified.
+[2026-04-13T22:28:04.870Z] INFO: Database initialized and tables verified.
+[2026-04-13T22:28:06.661Z] INFO: Database initialized and tables verified.
+[2026-04-13T22:29:50.371Z] INFO: Database initialized and tables verified.
+[2026-04-13T22:29:52.096Z] INFO: Database initialized and tables verified.
+[2026-04-13T22:29:53.835Z] INFO: Database initialized and tables verified.
+[2026-04-13T22:29:55.630Z] INFO: Database initialized and tables verified.
+[2026-04-13T22:29:57.577Z] INFO: Database initialized and tables verified.
+[2026-04-13T22:30:50.006Z] INFO: Database initialized and tables verified.
+[2026-04-13T22:30:50.014Z] INFO: VoxelOps logic attached to /api/voxelops
+[2026-04-13T22:30:50.021Z] INFO: Main Server operational on port 3000
+[2026-04-13T22:32:45.440Z] INFO: Database initialized and tables verified.
+[2026-04-13T22:32:45.448Z] INFO: VoxelOps logic attached to /api/voxelops
+[2026-04-13T22:32:45.455Z] INFO: Main Server operational on port 3000
+[2026-04-13T22:35:39.458Z] INFO: Database initialized and tables verified.
+[2026-04-13T22:35:39.466Z] INFO: VoxelOps logic attached to /api/voxelops
+[2026-04-13T22:35:39.473Z] INFO: Main Server operational on port 3000
+[2026-04-14T15:14:51.327Z] INFO: GET /api/cors?url=https%3A%2F%2Fwww.fbi.gov%2Fcontact-us%2Ffield-offices%2Fnorfolk%2Fnews%2Ffbi-norfolk-announces-resolution-of-1986-colonial-parkway-murders-of-cathleen-thomas-and-rebecca-dowski - IP: 165.29.52.254
+[2026-04-14T15:14:55.333Z] INFO: GET /api/cors?url=https%3A%2F%2Fwww.fbi.gov%2Fcontact-us%2Ffield-offices%2Fnorfolk%2Fnews%2Ffbi-norfolk-announces-resolution-of-1986-colonial-parkway-murders-of-cathleen-thomas-and-rebecca-dowski - IP: 165.29.52.254
+[2026-04-15T20:03:28.562Z] INFO: Database initialized and tables verified.
+[2026-04-15T20:03:28.591Z] INFO: VoxelOps logic attached to /api/voxelops
+[2026-04-15T20:03:28.598Z] INFO: Main Server operational on port 3000
