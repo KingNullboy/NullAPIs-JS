@@ -3,7 +3,7 @@ const router = express.Router();
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const rateLimit = require('express-rate-limit');
-const { getDB } = require('../db');
+const db = require('../db'); // Changed: Import the db module directly
 const { logger } = require('../logger');
 
 const SECRET_KEY = process.env.SECRET_KEY;
@@ -17,8 +17,10 @@ const loginLimiter = rateLimit({
 router.post('/login', loginLimiter, async (req, res, next) => {
     try {
         const { username, password } = req.body;
-        const db = getDB();
-        const user = await db.get('SELECT * FROM users WHERE username = ?', [username]);
+        
+        // Postgres: Use $1 instead of ? and db.query instead of db.get
+        const result = await db.query('SELECT * FROM users WHERE username = $1', [username]);
+        const user = result.rows[0]; // Postgres returns an object with a 'rows' array
         
         if (user && await bcrypt.compare(password, user.password)) {
             const token = jwt.sign({ 

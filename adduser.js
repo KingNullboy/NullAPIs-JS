@@ -1,67 +1,50 @@
-const sqlite3 = require("sqlite3");
-const { open } = require("sqlite");
-const bcrypt = require("bcryptjs");
-const readline = require("readline");
-const path = require("path");
-
-const DB_PATH = "/home/kingnullboy/nwusrdata/nullmedia.db";
+const { Client } = require('pg');
+const bcrypt = require('bcryptjs');
+const readline = require('readline');
 
 const rl = readline.createInterface({
     input: process.stdin,
     output: process.stdout
 });
 
-function ask(q) {
-    return new Promise(resolve => rl.question(q, resolve));
-}
+const ask = (q) => new Promise(resolve => rl.question(q, resolve));
 
 (async () => {
-    let db;
-    try {
-        // 1. Open the SQLite Database
-        db = await open({
-            filename: DB_PATH,
-            driver: sqlite3.Database
-        });
+    const pgClient = new Client({
+        user: 'kingnullboy',
+        host: 'localhost',
+        database: 'nullmedia',
+        password: 'AltruisticP!ckles,Numero123di#!%NullGoat;Goat;Goat:DUCKIES$pineapple',
+        port: 5432,
+    });
 
-        console.log("--- NullMedia User Creator (SQLite) ---");
+    try {
+        await pgClient.connect();
+        console.log("--- NullMedia User Creator (Postgres Edition) ---");
 
         const username = (await ask("Username: ")).trim();
         const password = (await ask("Password: ")).trim();
-        const nickname = (await ask("Display name (Nickname): ")).trim();
-        let pfp = (await ask("PFP filename (e.g., cool-cat.png) [default.png]: ")).trim();
-        
-        if (!pfp) pfp = "default.png";
+        const nickname = (await ask("Display name: ")).trim();
+        let pfp = (await ask("PFP filename [default.png]: ")).trim() || "default.png";
 
-        // 2. Validation
         if (!username || !password || !nickname) {
             console.log("❌ Error: Username, password, and nickname are REQUIRED.");
             return;
         }
 
-        // 3. Sanitize PFP filename
+        const hash = await bcrypt.hash(password, 10);
         const safePfp = pfp.replace(/[^a-zA-Z0-9.-]/g, '');
 
-        // 4. Hash the password
-        const hash = await bcrypt.hash(password, 10);
-
-        // 5. Insert into SQLite
-        // Using 'INSERT OR IGNORE' or checking first to prevent crashes on duplicates
-        await db.run(
-            `INSERT INTO users (username, password, nickname, pfp) VALUES (?, ?, ?, ?)`,
+        await pgClient.query(
+            'INSERT INTO users (username, password, nickname, pfp) VALUES ($1, $2, $3, $4)',
             [username, hash, nickname, safePfp]
         );
 
-        console.log(`✅ Success: User '${username}' created in SQLite database.`);
-
+        console.log(`✅ Success: User '${username}' created.`);
     } catch (err) {
-        if (err.message.includes("UNIQUE constraint failed")) {
-            console.log(`❌ Error: Username already exists.`);
-        } else {
-            console.error("FATAL Error adding user:", err.message);
-        }
+        console.error("❌ Error:", err.message);
     } finally {
-        if (db) await db.close();
+        await pgClient.end();
         rl.close();
     }
 })();

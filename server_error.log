@@ -1,0 +1,22 @@
+[2026-04-17T18:31:54.035Z] ERROR: Unhandled Exception: Cannot read properties of undefined (reading 'username')
+[2026-04-17T18:34:41.546Z] ERROR: Unhandled Exception: Cannot read properties of undefined (reading 'username')
+[2026-04-17T18:35:36.815Z] ERROR: Unhandled Exception: callback is not a function
+[2026-04-17T18:35:38.205Z] ERROR: Unhandled Exception: callback is not a function
+[2026-04-17T18:41:48.827Z] ERROR: Unhandled Exception: SSRF Access Denied
+[2026-04-17T18:45:55.275Z] ERROR: Unhandled Exception: SSRF Access Denied
+[2026-04-17T18:47:10.226Z] ERROR: Unhandled Exception: SSRF Access Denied
+[2026-04-17T18:48:31.386Z] ERROR: Unhandled Exception: Request failed with status code 302
+[2026-04-21T18:56:54.832Z] ERROR: Unhandled Exception: Request failed with status code 404
+[2026-04-30T15:13:18.154Z] ERROR: Unhandled Exception: FileType.fromFile is not a function
+[2026-04-30T15:21:14.571Z] ERROR: Unhandled Exception: FileType.fromFile is not a function
+[2026-04-30T15:22:09.645Z] ERROR: Unhandled Exception: FileType.fromFile is not a function
+[2026-04-30T15:23:56.859Z] ERROR: Unhandled Exception: FileType.fromFile is not a function
+[2026-04-30T15:24:59.270Z] ERROR: Unhandled Exception: FileType.fromFile is not a function
+[2026-05-06T03:13:40.658Z] ERROR: Unhandled Exception: getDB is not a function
+[2026-05-06T03:13:48.328Z] ERROR: Unhandled Exception: getDB is not a function
+[2026-05-08T15:17:03.894Z] ERROR: Unhandled Exception: timeout of 5000ms exceeded
+[2026-05-13T14:24:13.074Z] ERROR: Unhandled Exception: permission denied for table guilds
+[2026-05-13T14:24:33.755Z] ERROR: Unhandled Exception: permission denied for table guilds
+[2026-05-14T13:48:54.862Z] ERROR: Guilds Route Error: column ur.guild_id does not exist
+[2026-05-14T13:51:18.061Z] ERROR: Guilds Route Error: column ur.guild_id does not exist
+[2026-05-14T13:51:30.458Z] ERROR: Guilds Route Error: permission denied for table roles

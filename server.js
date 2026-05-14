@@ -1,71 +1,110 @@
 const express = require('express');
-const cookieParser = require('cookie-parser');
-const helmet = require('helmet');
-const cors = require('cors');
-const http = require('http'); // Required for Socket.io integration
+const { Server } = require("socket.io");
+const cookie = require('cookie');
+const jwt = require('jsonwebtoken');
+const { v4: uuidv4 } = require('uuid');
+const db = require('./db');
 const { logger } = require('./logger');
-const { initDB } = require('./db');
+
+// 1. IMPORT ALL ROUTERS
+const authRoutes = require('./routes/auth');
+const chatRoutes = require('./routes/nullchat');
+const socialRoutes = require('./routes/posts');
+const toolRoutes = require('./routes/utils');
+
+// 2. IMPORT GAME LOGIC
 const { initVoxelOps } = require('./games/voxelops');
 
-if (!process.env.SECRET_KEY) {
-    logger.error("Configuration error: SECRET_KEY is missing. Terminating process.");
-    process.exit(1);
-}
-
-// Import Route Handlers
-const authRoutes = require('./routes/auth');
-const postRoutes = require('./routes/posts');
-const utilRoutes = require('./routes/utils');
-
 const app = express();
-app.set('trust proxy', 1);
+const server = require('http').createServer(app);
+const SECRET_KEY = process.env.SECRET_KEY || 'your-fallback-secret';
 
-const PORT = 3000;
-const UPLOAD_DIR = '/home/kingnullboy/nwusrdata/uploads';
+// 3. MIDDLEWARE
+app.use(express.json());
 
-// Global Middleware
-app.use(helmet({ 
-    contentSecurityPolicy: false // Required for Three.js CDNs and WebSockets
-}));
-app.use(cookieParser());
-app.use(express.json({ limit: '15kb' }));
-app.use(cors({ origin: true, credentials: true }));
-
-// Global Request Logger
-app.use((req, res, next) => {
-    logger.info(`${req.method} ${req.url} - IP: ${req.ip}`);
-    next();
-});
-
-// Mount Routes
+// 4. MOUNT API ROUTES
 app.use('/api', authRoutes);
-app.use('/api', postRoutes);
-app.use('/api', utilRoutes);
+app.use('/api', chatRoutes);
+app.use('/api', socialRoutes);
+app.use('/api', toolRoutes);
 
-// Static Uploads Serving
-app.use('/api/uploads', (req, res, next) => {
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Content-Security-Policy', "default-src 'none'");
-    next();
-}, express.static(UPLOAD_DIR));
+// 5. INITIALIZE VOXELOPS GAME (Passes the httpServer)
+initVoxelOps(server);
 
-// Global Error Handler
-app.use((err, req, res, next) => {
-    if (err.message === "INVALID_FORMAT") {
-        return res.status(400).json({ error: "File must be a valid image (JPG, PNG, WebP)" });
-    }
-    logger.error(`Unhandled Exception: ${err.message}`, { stack: err.stack });
-    res.status(500).json({ error: "Internal server error" });
+// 6. CHAT SOCKET.IO SETUP
+const io = new Server(server, {
+    path: '/api/nullchat/socket.io',
+    cors: { origin: true, credentials: true }
 });
 
-// Start Database then Server
-initDB().then(() => {
-    // Note: We use app.listen, which returns a native Node http.Server instance
-    const server = app.listen(PORT, '0.0.0.0', () => {
-        logger.info(`Main Server operational on port ${PORT}`);
+app.set('socketio', io);
+
+// 7. CHAT SOCKET AUTHENTICATION
+io.use(async (socket, next) => {
+    try {
+        const cookies = cookie.parse(socket.handshake.headers.cookie || '');
+        const token = cookies.token;
+
+        if (!token) return next(new Error('Unauthorized: No token'));
+
+        jwt.verify(token, SECRET_KEY, async (err, decoded) => {
+            if (err) return next(new Error('Unauthorized: Invalid token'));
+
+            const userRes = await db.query(
+                'SELECT username, pfp, nickname FROM users WHERE username = $1', 
+                [decoded.username]
+            );
+
+            if (userRes.rows.length > 0) {
+                socket.user = userRes.rows[0];
+                return next();
+            }
+            next(new Error('Unauthorized: User not found'));
+        });
+    } catch (err) {
+        next(new Error('Internal Auth Error'));
+    }
+});
+
+// 8. CHAT SOCKET EVENTS
+io.on('connection', (socket) => {
+    const { username } = socket.user;
+    logger.info(`NullChat: ${username} connected.`);
+
+    socket.on('join_channel', (channelId) => {
+        socket.rooms.forEach(room => { if(room !== socket.id) socket.leave(room); });
+        socket.join(`chan_${channelId}`);
     });
 
-    // Initialize VoxelOps logic and attach to the main server
-    initVoxelOps(server);
-    logger.info(`VoxelOps logic attached to /api/voxelops`);
+    socket.on('send_message', async ({ channelId, content }) => {
+        if (!content || !content.trim()) return;
+        const msgId = uuidv4();
+        const ts = Date.now();
+
+        try {
+            await db.query(
+                'INSERT INTO messages (id, channel_id, author_username, content, timestamp) VALUES ($1, $2, $3, $4, $5)',
+                [msgId, channelId, username, content, ts]
+            );
+
+            io.to(`chan_${channelId}`).emit('new_message', {
+                id: msgId,
+                channel_id: channelId,
+                author_username: username,
+                content: content,
+                timestamp: ts,
+                pfp: socket.user.pfp || 'default.png'
+            });
+        } catch (err) {
+            logger.error(`Messaging DB Error: ${err.message}`);
+        }
+    });
+
+    socket.on('disconnect', () => logger.info(`NullChat: ${username} disconnected.`));
+});
+
+// 9. START SERVER
+const PORT = 3000;
+server.listen(PORT, '0.0.0.0', () => {
+    logger.info(`NullAPI Engine & VoxelOps active on port ${PORT}`);
 });

@@ -1,18 +1,24 @@
-const sqlite3 = require('sqlite3');
-const { open } = require('sqlite');
+const { Pool } = require('pg');
 const { logger } = require('./logger');
 
-const DB_PATH = '/home/kingnullboy/nwusrdata/nullmedia.db';
-let db;
+// Use environment variables for production!
+const pool = new Pool({
+    user: 'kingnullboy',
+    host: 'localhost',
+    database: 'nullmedia',
+    password: 'AltruisticP!ckles,Numero123di#!%NullGoat;Goat;Goat:DUCKIES$pineapple',
+    port: 5432,
+    max: 20, // Max number of concurrent clients
+    idleTimeoutMillis: 30000,
+});
 
 async function initDB() {
     try {
-        db = await open({ filename: DB_PATH, driver: sqlite3.Database });
-        await db.run('PRAGMA foreign_keys = ON');
-        await db.run('PRAGMA journal_mode = WAL');
-        await db.run('PRAGMA busy_timeout = 5000');
+        // Test the connection
+        await pool.query('SELECT NOW()');
         
-        await db.exec(`
+        // Create Tables
+        await pool.query(`
             CREATE TABLE IF NOT EXISTS users (
                 username TEXT PRIMARY KEY, 
                 password TEXT NOT NULL, 
@@ -20,25 +26,31 @@ async function initDB() {
                 pfp TEXT DEFAULT 'default.png',
                 version INTEGER DEFAULT 1
             );
+        `);
+
+        await pool.query(`
             CREATE TABLE IF NOT EXISTS posts (
-                id TEXT PRIMARY KEY, 
-                sub TEXT NOT NULL, 
-                author_username TEXT NOT NULL, 
+                id UUID PRIMARY KEY, 
+                sub VARCHAR(30) NOT NULL, 
+                author_username TEXT NOT NULL REFERENCES users(username) ON DELETE CASCADE, 
                 author_nickname TEXT NOT NULL,
-                title TEXT NOT NULL, 
+                title VARCHAR(100) NOT NULL, 
                 content TEXT NOT NULL, 
                 pfp TEXT NOT NULL, 
-                timestamp INTEGER NOT NULL,
-                FOREIGN KEY (author_username) REFERENCES users(username) ON DELETE CASCADE
+                timestamp BIGINT NOT NULL
             );
-            CREATE INDEX IF NOT EXISTS idx_posts_v2 ON posts(sub, timestamp DESC);
         `);
-        logger.info("Database initialized and tables verified.");
-        return db;
+
+        await pool.query(`CREATE INDEX IF NOT EXISTS idx_posts_sub_ts ON posts(sub, timestamp DESC);`);
+        
+        logger.info("PostgreSQL connected and tables verified.");
     } catch (err) {
-        logger.error(`Database initialization failed: ${err.message}`);
+        logger.error(`Postgres initialization failed: ${err.message}`);
         process.exit(1);
     }
 }
 
-module.exports = { initDB, getDB: () => db };
+module.exports = { 
+    initDB, 
+    query: (text, params) => pool.query(text, params) 
+};
