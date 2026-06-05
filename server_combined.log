@@ -790,3 +790,65 @@
 [2026-05-14T16:55:32.979Z] INFO: NullChat: knb2012 connected.
 [2026-05-14T16:56:50.740Z] INFO: NullChat: abbiemonkey disconnected.
 [2026-05-14T17:01:31.099Z] INFO: NullChat: abbiemonkey connected.
+[2026-05-14T17:06:10.416Z] INFO: NullChat: knb2012 disconnected.
+[2026-05-14T17:06:17.218Z] INFO: NullChat: knb2012 connected.
+[2026-05-14T17:14:33.640Z] INFO: NullChat: knb2012 disconnected.
+[2026-05-14T17:27:58.215Z] INFO: NullChat: abbiemonkey disconnected.
+[2026-05-14T17:56:43.412Z] INFO: NullChat: abbiemonkey connected.
+[2026-05-14T17:57:03.085Z] INFO: NullChat: abbiemonkey disconnected.
+[2026-05-14T21:43:08.994Z] INFO: NullAPI Engine & VoxelOps active on port 3000
+[2026-05-14T21:43:18.660Z] INFO: Login successful: knb2012
+[2026-05-14T21:43:18.999Z] INFO: Login successful: knb2012
+[2026-05-14T21:43:25.760Z] INFO: NullChat: knb2012 connected.
+[2026-05-14T21:47:41.202Z] INFO: NullChat: knb2012 disconnected.
+[2026-05-14T21:48:33.018Z] INFO: Post created by knb2012 in sub index
+[2026-05-14T22:34:28.668Z] WARN: Login failed attempt for username: gk1958
+[2026-05-14T22:34:35.710Z] WARN: Login failed attempt for username: gk1958
+[2026-05-14T22:35:00.849Z] WARN: Login failed attempt for username: gk1958
+[2026-05-14T22:35:18.724Z] WARN: Login failed attempt for username: gk1958
+[2026-05-14T22:37:03.104Z] INFO: Login successful: jk1958
+[2026-05-14T22:37:12.916Z] INFO: NullChat: jk1958 connected.
+[2026-05-14T22:38:53.488Z] INFO: Login successful: knb2012
+[2026-05-14T22:38:59.759Z] INFO: NullChat: knb2012 connected.
+[2026-05-14T22:39:46.267Z] INFO: NullChat: knb2012 disconnected.
+[2026-05-14T22:40:52.477Z] INFO: NullChat: jk1958 disconnected.
+[2026-05-14T23:12:31.336Z] INFO: NullChat: jk1958 connected.
+[2026-05-14T23:13:01.594Z] INFO: NullChat: jk1958 disconnected.
+[2026-05-15T13:38:56.725Z] INFO: Login successful: knb2012
+[2026-05-15T13:39:51.445Z] INFO: NullChat: knb2012 connected.
+[2026-05-15T14:17:37.354Z] INFO: NullChat: knb2012 disconnected.
+[2026-05-15T14:17:40.356Z] INFO: NullChat: knb2012 connected.
+[2026-05-15T14:33:04.901Z] INFO: NullChat: knb2012 disconnected.
+[2026-05-15T14:36:21.923Z] INFO: Login successful: abbiemonkey
+[2026-05-15T14:36:28.296Z] INFO: NullChat: abbiemonkey connected.
+[2026-05-15T14:39:47.709Z] INFO: NullChat: abbiemonkey disconnected.
+[2026-05-15T14:39:57.976Z] INFO: Login successful: knb2012
+[2026-05-15T14:40:05.133Z] INFO: NullChat: knb2012 connected.
+[2026-05-15T14:40:55.887Z] INFO: NullChat: knb2012 disconnected.
+[2026-05-15T14:40:59.758Z] INFO: Login successful: abbiemonkey
+[2026-05-15T14:41:04.030Z] INFO: NullChat: abbiemonkey connected.
+[2026-05-15T14:42:37.892Z] INFO: NullChat: abbiemonkey disconnected.
+[2026-05-15T14:42:38.276Z] INFO: NullChat: abbiemonkey connected.
+[2026-05-15T15:21:05.964Z] INFO: NullChat: abbiemonkey disconnected.
+[2026-05-15T15:28:36.433Z] INFO: NullChat: abbiemonkey connected.
+[2026-05-15T16:07:13.320Z] INFO: NullChat: abbiemonkey disconnected.
+[2026-05-15T16:33:19.290Z] INFO: NullAPI Engine & VoxelOps active on port 3000
+[2026-05-15T16:33:30.624Z] INFO: Login successful: knb2012
+[2026-05-15T16:37:18.817Z] INFO: NullChat: abbiemonkey connected.
+[2026-05-15T16:38:03.753Z] INFO: NullChat: abbiemonkey disconnected.
+[2026-05-15T17:03:44.899Z] INFO: NullChat: abbiemonkey connected.
+[2026-05-15T17:29:33.061Z] INFO: NullChat: abbiemonkey disconnected.
+[2026-05-15T17:59:38.030Z] INFO: NullChat: abbiemonkey connected.
+[2026-05-15T18:00:22.953Z] INFO: NullChat: abbiemonkey disconnected.
+[2026-05-15T18:29:48.850Z] INFO: NullChat: abbiemonkey connected.
+[2026-05-15T18:30:33.783Z] INFO: NullChat: abbiemonkey disconnected.
+[2026-05-16T04:26:17.866Z] INFO: NullAPI Engine & VoxelOps active on port 3000
+[2026-05-18T14:37:22.220Z] INFO: Login successful: abbiemonkey
+[2026-05-18T14:38:17.682Z] INFO: Post created by abbiemonkey in sub index
+[2026-05-18T14:39:45.105Z] INFO: Login successful: abbiemonkey
+[2026-05-18T14:55:45.615Z] INFO: NullAPI Engine & VoxelOps active on port 3000
+[2026-05-20T21:04:38.440Z] INFO: NullAPI Engine & VoxelOps active on port 3000
+[2026-05-29T03:47:23.737Z] INFO: NullAPI Engine & VoxelOps active on port 3000
+[2026-05-29T05:51:50.956Z] INFO: NullAPI Engine & VoxelOps active on port 3000
+[2026-06-01T05:39:10.314Z] INFO: NullAPI Engine & VoxelOps active on port 3000
+[2026-06-01T05:42:53.528Z] INFO: NullAPI Engine & VoxelOps active on port 3000

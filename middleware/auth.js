@@ -3,7 +3,7 @@ const cookie = require('cookie');
 const { logger } = require('../logger');
 const db = require('../db');
 
-const SECRET_KEY = process.env.SECRET_KEY || 'your-fallback-secret';
+const SECRET_KEY = process.env.SECRET_KEY;
 const userVersionCache = new Map(); 
 
 const authenticate = async (req, res, next) => {

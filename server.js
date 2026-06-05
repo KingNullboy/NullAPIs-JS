@@ -12,9 +12,6 @@ const chatRoutes = require('./routes/nullchat');
 const socialRoutes = require('./routes/posts');
 const toolRoutes = require('./routes/utils');
 
-// 2. IMPORT GAME LOGIC
-const { initVoxelOps } = require('./games/voxelops');
-
 const app = express();
 const server = require('http').createServer(app);
 const SECRET_KEY = process.env.SECRET_KEY || 'your-fallback-secret';
@@ -28,10 +25,7 @@ app.use('/api', chatRoutes);
 app.use('/api', socialRoutes);
 app.use('/api', toolRoutes);
 
-// 5. INITIALIZE VOXELOPS GAME (Passes the httpServer)
-initVoxelOps(server);
-
-// 6. CHAT SOCKET.IO SETUP
+// 5. CHAT SOCKET.IO SETUP
 const io = new Server(server, {
     path: '/api/nullchat/socket.io',
     cors: { origin: true, credentials: true }
@@ -39,7 +33,7 @@ const io = new Server(server, {
 
 app.set('socketio', io);
 
-// 7. CHAT SOCKET AUTHENTICATION
+// 6. CHAT SOCKET AUTHENTICATION
 io.use(async (socket, next) => {
     try {
         const cookies = cookie.parse(socket.handshake.headers.cookie || '');
@@ -66,7 +60,7 @@ io.use(async (socket, next) => {
     }
 });
 
-// 8. CHAT SOCKET EVENTS
+// 7. CHAT SOCKET EVENTS
 io.on('connection', (socket) => {
     const { username } = socket.user;
     logger.info(`NullChat: ${username} connected.`);
@@ -103,8 +97,8 @@ io.on('connection', (socket) => {
     socket.on('disconnect', () => logger.info(`NullChat: ${username} disconnected.`));
 });
 
-// 9. START SERVER
+// 8. START SERVER
 const PORT = 3000;
 server.listen(PORT, '0.0.0.0', () => {
-    logger.info(`NullAPI Engine & VoxelOps active on port ${PORT}`);
+    logger.info(`NullAPIs active on port ${PORT}`);
 });

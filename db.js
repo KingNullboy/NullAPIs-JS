@@ -1,14 +1,13 @@
 const { Pool } = require('pg');
 const { logger } = require('./logger');
 
-// Use environment variables for production!
 const pool = new Pool({
-    user: 'kingnullboy',
-    host: 'localhost',
-    database: 'nullmedia',
-    password: 'AltruisticP!ckles,Numero123di#!%NullGoat;Goat;Goat:DUCKIES$pineapple',
-    port: 5432,
-    max: 20, // Max number of concurrent clients
+    user: process.env.DB_USER,
+    host: process.env.DB_HOST,
+    database: process.env.DB_NAME,
+    password: process.env.DB_PASSWORD,
+    port: parseInt(process.env.DB_PORT, 10),
+    max: 20,
     idleTimeoutMillis: 30000,
 });
 
