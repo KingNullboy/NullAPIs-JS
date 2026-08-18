@@ -1,6 +1,9 @@
 require('dotenv').config();
 const blessed = require('neo-blessed');
 const bcrypt = require('bcryptjs');
+const fs = require('fs');
+const path = require('path');
+const { execSync } = require('child_process');
 const db = require('./db');
 
 (async () => {
@@ -36,6 +39,9 @@ const db = require('./db');
             'Unban User',
             'Delete User',
             'List Users',
+            'List Fortunes',
+            'Add Fortune',
+            'Delete Fortune',
             'Exit'
         ]
     });
@@ -122,6 +128,26 @@ const db = require('./db');
         });
     }
 
+    function getFortunes() {
+        const filePath = path.join(__dirname, 'nullweb.fortune');
+        if (!fs.existsSync(filePath)) return [];
+        const content = fs.readFileSync(filePath, 'utf8');
+        return content.split('\n%\n').map(f => f.trim()).filter(Boolean);
+    }
+
+    function saveFortunes(fortunes) {
+        const filePath = path.join(__dirname, 'nullweb.fortune');
+        const content = fortunes.join('\n%\n') + '\n%\n';
+        fs.writeFileSync(filePath, content, 'utf8');
+
+        // Rebuild dat file
+        try {
+            execSync('strfile nullweb.fortune nullweb.fortune.dat', { cwd: __dirname });
+        } catch (e) {
+            notify(`strfile error: ${e.message}`);
+        }
+    }
+
     async function listUsers() {
         const res = await db.query(
             'SELECT username, nickname, version FROM users ORDER BY username ASC'
@@ -136,7 +162,7 @@ const db = require('./db');
         screen.render();
     }
 
-    // ---------- ACTIONS ----------
+    // ---------- USER ACTIONS ----------
     async function createUser() {
         const username = await ask('Username:');
         const password = await ask('Password:');
@@ -205,6 +231,48 @@ const db = require('./db');
         notify(res.rowCount ? `Deleted: ${username}` : 'User not found');
     }
 
+    // ---------- FORTUNE ACTIONS ----------
+    function listFortunes() {
+        const fortunes = getFortunes();
+        log.add(`--- FORTUNES (${fortunes.length} Total) ---`);
+        fortunes.forEach((f, idx) => {
+            log.add(`[${idx + 1}] ${f}`);
+        });
+
+        log.setScrollPerc(100);
+        screen.render();
+    }
+
+    async function addFortune() {
+        const newFact = await ask('Enter new fortune/fact:');
+        if (!newFact) {
+            notify('Operation cancelled');
+            return;
+        }
+
+        const fortunes = getFortunes();
+        fortunes.push(newFact);
+        saveFortunes(fortunes);
+
+        notify(`Added fortune. Total: ${fortunes.length}`);
+    }
+
+    async function deleteFortune() {
+        const indexStr = await ask('Enter fortune number to delete:');
+        const idx = parseInt(indexStr, 10) - 1;
+
+        const fortunes = getFortunes();
+        if (isNaN(idx) || idx < 0 || idx >= fortunes.length) {
+            notify('Invalid fortune number');
+            return;
+        }
+
+        const removed = fortunes.splice(idx, 1);
+        saveFortunes(fortunes);
+
+        notify(`Deleted fortune [${idx + 1}]: "${removed[0]}"`);
+    }
+
     // ---------- MENU ----------
     menu.on('select', async (item) => {
         try {
@@ -215,6 +283,9 @@ const db = require('./db');
                 case 'Unban User': await unbanUser(); break;
                 case 'Delete User': await deleteUser(); break;
                 case 'List Users': await listUsers(); break;
+                case 'List Fortunes': listFortunes(); break;
+                case 'Add Fortune': await addFortune(); break;
+                case 'Delete Fortune': await deleteFortune(); break;
                 case 'Exit':
                     process.exit(0);
             }
@@ -228,6 +299,6 @@ const db = require('./db');
     // ---------- EXIT ----------
     screen.key(['q', 'C-c', 'escape'], () => process.exit(0));
 
-    notify('Admin panel ready (scroll fixed)');
+    notify('Admin panel ready (fortune management added)');
     screen.render();
 })();
