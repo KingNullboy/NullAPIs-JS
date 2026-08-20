@@ -8,13 +8,13 @@ const isForbiddenIP = (ip) => {
         const addr = ipaddr.parse(ip);
         const range = addr.range();
         const forbidden = ['loopback', 'linkLocal', 'private', 'uniqueLocal', 'unspecified', 'multicast', 'reserved'];
-        
+
         if (forbidden.includes(range)) return true;
-        
+
         if (addr.kind() === 'ipv6' && addr.isIPv4MappedAddress()) {
             return isForbiddenIP(addr.toIPv4Address().toString());
         }
-        
+
         return false;
     } catch (e) { 
         return true; 

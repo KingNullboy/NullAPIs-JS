@@ -26,7 +26,7 @@ async function hasPermission(username, node, channelId = null) {
             const p = r.permissions || {};
             return p.administrator === true || p[node] === true;
         });
-        
+
         if (hasRolePerm) return true;
 
         if (channelId) {
@@ -40,35 +40,52 @@ async function hasPermission(username, node, channelId = null) {
 
         return false;
     } catch (err) {
-        console.error("!! PERM ENGINE CRASH !!", err);
+        logger.error(`Permission engine crash for ${username}/${node}: ${err.message}`);
         return false;
     }
+}
+
+async function getUserPermissions(username) {
+    const roleCheck = await db.query(`
+        SELECT r.permissions FROM roles r
+        JOIN user_roles ur ON r.id = ur.role_id
+        WHERE ur.username = $1
+    `, [username]);
+
+    const perms = {};
+    for (const row of roleCheck.rows) {
+        const p = row.permissions || {};
+        for (const k in p) {
+            if (p[k]) perms[k] = true;
+        }
+    }
+    return perms;
 }
 
 // --- GUILD & CHANNEL ROUTES ---
 
 // Get the main server info
-router.get('/chat/guilds', authenticate, async (req, res) => {
+router.get('/chat/guilds', authenticate, async (req, res, next) => {
     try {
         const result = await db.query('SELECT * FROM guilds WHERE id = $1', [NULLCHAT_ID]);
         res.json(result.rows);
-    } catch (e) { res.status(500).json({error: e.message}); }
+    } catch (e) { next(e); }
 });
 
 // Get all channels
-router.get('/chat/guilds/:guildId/channels', authenticate, async (req, res) => {
+router.get('/chat/guilds/:guildId/channels', authenticate, async (req, res, next) => {
     try {
         const result = await db.query(
             'SELECT id, guild_id, name, position FROM channels WHERE guild_id = $1 ORDER BY position ASC', 
             [NULLCHAT_ID]
         );
         res.json(result.rows);
-    } catch (e) { res.status(500).json({error: e.message}); }
+    } catch (e) { next(e); }
 });
 
 // Create a channel
-router.post('/chat/guilds/:guildId/channels', authenticate, async (req, res) => {
-    if (!await hasPermission(req.user.username, 'manage_channels')) return res.status(403).json({error: "Forbidden"});
+router.post('/chat/guilds/:guildId/channels', authenticate, async (req, res, next) => {
+    if (!await hasPermission(req.user.username, 'manage_channels')) return res.status(403).json({ error: "Forbidden" });
     try {
         const { name, position } = req.body;
         const id = uuidv4();
@@ -77,32 +94,32 @@ router.post('/chat/guilds/:guildId/channels', authenticate, async (req, res) => 
             [id, NULLCHAT_ID, name, position || 0]
         );
         res.json({ success: true, id });
-    } catch (e) { res.status(500).json({error: e.message}); }
+    } catch (e) { next(e); }
 });
 
 // Rename a channel
-router.patch('/chat/channels/:id', authenticate, async (req, res) => {
+router.patch('/chat/channels/:id', authenticate, async (req, res, next) => {
     if (!await hasPermission(req.user.username, 'manage_channels')) return res.sendStatus(403);
     try {
         const { name } = req.body;
         await db.query('UPDATE channels SET name = $1 WHERE id = $2', [name, req.params.id]);
         res.json({ success: true });
-    } catch (e) { res.status(500).json({error: e.message}); }
+    } catch (e) { next(e); }
 });
 
 // Delete a channel
-router.delete('/chat/channels/:id', authenticate, async (req, res) => {
+router.delete('/chat/channels/:id', authenticate, async (req, res, next) => {
     if (!await hasPermission(req.user.username, 'manage_channels')) return res.sendStatus(403);
     try {
         await db.query('DELETE FROM channels WHERE id = $1', [req.params.id]);
         res.json({ success: true });
-    } catch (e) { res.status(500).json({error: e.message}); }
+    } catch (e) { next(e); }
 });
 
 // --- MESSAGE ROUTES ---
 
 // Get message history
-router.get('/chat/channels/:channelId/messages', authenticate, async (req, res) => {
+router.get('/chat/channels/:channelId/messages', authenticate, async (req, res, next) => {
     try {
         const result = await db.query(
             `SELECT m.*, u.pfp, u.nickname FROM messages m 
@@ -111,11 +128,11 @@ router.get('/chat/channels/:channelId/messages', authenticate, async (req, res) 
             [req.params.channelId]
         );
         res.json(result.rows.reverse());
-    } catch (e) { res.status(500).json({error: e.message}); }
+    } catch (e) { next(e); }
 });
 
 // Post a new message
-router.post('/chat/channels/:channelId/messages', authenticate, async (req, res) => {
+router.post('/chat/channels/:channelId/messages', authenticate, async (req, res, next) => {
     if (!await hasPermission(req.user.username, 'send_messages', req.params.channelId)) {
         return res.status(403).json({ error: "You do not have permission to chat in this channel." });
     }
@@ -141,11 +158,11 @@ router.post('/chat/channels/:channelId/messages', authenticate, async (req, res)
         }
 
         res.json({ success: true, id, timestamp });
-    } catch (e) { res.status(500).json({error: e.message}); }
+    } catch (e) { next(e); }
 });
 
 // Delete a message
-router.delete('/chat/messages/:messageId', authenticate, async (req, res) => {
+router.delete('/chat/messages/:messageId', authenticate, async (req, res, next) => {
     try {
         const msg = await db.query('SELECT * FROM messages WHERE id = $1', [req.params.messageId]);
         if (!msg.rows[0]) return res.sendStatus(404);
@@ -160,28 +177,28 @@ router.delete('/chat/messages/:messageId', authenticate, async (req, res) => {
             return res.json({ success: true });
         }
         res.status(403).json({ error: "Forbidden" });
-    } catch (e) { res.status(500).json({error: e.message}); }
+    } catch (e) { next(e); }
 });
 
 // --- ROLE & MEMBER MANAGEMENT ---
 
 // Get all roles
-router.get('/chat/guilds/:guildId/roles', authenticate, async (req, res) => {
+router.get('/chat/guilds/:guildId/roles', authenticate, async (req, res, next) => {
     try {
         const result = await db.query('SELECT * FROM roles WHERE guild_id = $1 ORDER BY position DESC', [NULLCHAT_ID]);
         res.json(result.rows);
     } catch (e) { 
-        console.error("ROLE FETCH FAILURE:", e.message);
-        res.status(500).json({error: "Database error fetching roles"}); 
+        logger.error(`Role fetch failure: ${e.message}`);
+        next(e);
     }
 });
 
 // Create a role
-router.post('/chat/guilds/:guildId/roles', authenticate, async (req, res) => {
+router.post('/chat/guilds/:guildId/roles', authenticate, async (req, res, next) => {
     if (!await hasPermission(req.user.username, 'manage_roles')) return res.sendStatus(403);
     try {
         const { name, color, permissions, position } = req.body;
-        
+
         const permsValue = typeof permissions === 'object' ? JSON.stringify(permissions) : (permissions || '{}');
 
         const query = `
@@ -200,13 +217,13 @@ router.post('/chat/guilds/:guildId/roles', authenticate, async (req, res) => {
         const result = await db.query(query, values);
         res.json({ success: true, id: result.rows[0].id });
     } catch (e) { 
-        console.error("ROLE_CREATE_ERROR:", e.message);
-        res.status(500).json({error: e.message}); 
+        logger.error(`Role create error: ${e.message}`);
+        next(e);
     }
 });
 
 // Assign role to user
-router.post('/chat/members/:username/roles', authenticate, async (req, res) => {
+router.post('/chat/members/:username/roles', authenticate, async (req, res, next) => {
     if (!await hasPermission(req.user.username, 'manage_roles')) return res.sendStatus(403);
     try {
         await db.query(
@@ -214,11 +231,11 @@ router.post('/chat/members/:username/roles', authenticate, async (req, res) => {
             [req.params.username, parseInt(req.body.roleId, 10)]
         );
         res.json({ success: true });
-    } catch (e) { res.status(500).send(e.message); }
+    } catch (e) { next(e); }
 });
 
 // Remove role from user
-router.delete('/chat/members/:username/roles/:roleId', authenticate, async (req, res) => {
+router.delete('/chat/members/:username/roles/:roleId', authenticate, async (req, res, next) => {
     if (!await hasPermission(req.user.username, 'manage_roles')) return res.sendStatus(403);
     try {
         await db.query(
@@ -226,12 +243,12 @@ router.delete('/chat/members/:username/roles/:roleId', authenticate, async (req,
             [req.params.username, parseInt(req.params.roleId, 10)]
         );
         res.json({ success: true });
-    } catch (e) { res.status(500).send(e.message); }
+    } catch (e) { next(e); }
 });
 
 // --- PERMISSION OVERRIDES (Individual User per Channel) ---
 
-router.post('/chat/channels/:channelId/overrides', authenticate, async (req, res) => {
+router.post('/chat/channels/:channelId/overrides', authenticate, async (req, res, next) => {
     if (!await hasPermission(req.user.username, 'manage_channels')) return res.sendStatus(403);
     try {
         const { targetId, permissions } = req.body; // targetId = username
@@ -242,11 +259,11 @@ router.post('/chat/channels/:channelId/overrides', authenticate, async (req, res
             [req.params.channelId, targetId, JSON.stringify(permissions)]
         );
         res.json({ status: "success" });
-    } catch (e) { res.status(500).json({error: e.message}); }
+    } catch (e) { next(e); }
 });
 
 // Update a role (name, color, permissions)
-router.patch('/chat/roles/:id', authenticate, async (req, res) => {
+router.patch('/chat/roles/:id', authenticate, async (req, res, next) => {
     if (!await hasPermission(req.user.username, 'manage_roles')) return res.sendStatus(403);
     try {
         const { name, color, permissions } = req.body;
@@ -257,24 +274,22 @@ router.patch('/chat/roles/:id', authenticate, async (req, res) => {
         );
         res.json({ success: true });
     } catch (e) {
-        console.error("ROLE_UPDATE_ERROR:", e.message);
-        res.status(500).json({ error: e.message });
+        logger.error(`Role update error: ${e.message}`);
+        next(e);
     }
 });
 
 // Delete a role
-router.delete('/chat/roles/:id', authenticate, async (req, res) => {
+router.delete('/chat/roles/:id', authenticate, async (req, res, next) => {
     if (!await hasPermission(req.user.username, 'manage_roles')) return res.sendStatus(403);
     try {
         await db.query('DELETE FROM roles WHERE id = $1', [req.params.id]);
         res.json({ success: true });
-    } catch (e) {
-        res.status(500).json({ error: e.message });
-    }
+    } catch (e) { next(e); }
 });
 
 // Get all members with their assigned roles
-router.get('/chat/guilds/:guildId/members', authenticate, async (req, res) => {
+router.get('/chat/guilds/:guildId/members', authenticate, async (req, res, next) => {
     try {
         const result = await db.query(`
             SELECT u.username, u.pfp,
@@ -291,38 +306,21 @@ router.get('/chat/guilds/:guildId/members', authenticate, async (req, res) => {
             ORDER BY u.username ASC
         `);
         res.json(result.rows);
-    } catch (e) {
-        res.status(500).json({ error: e.message });
-    }
+    } catch (e) { next(e); }
 });
 
-async function getUserPermissions(username) {
-    const roleCheck = await db.query(`
-        SELECT r.permissions FROM roles r
-        JOIN user_roles ur ON r.id = ur.role_id
-        WHERE ur.username = $1
-    `, [username]);
-
-    const perms = {};
-
-    for (const row of roleCheck.rows) {
-        const p = row.permissions || {};
-        for (const k in p) {
-            if (p[k]) perms[k] = true;
-        }
-    }
-
-    return perms;
-}
-
-router.get('/chat/me', authenticate, async (req, res) => {
-    const perms = await getUserPermissions(req.user.username); // you’ll need to write this helper
-    res.json({
-        username: req.user.username,
-        nickname: req.user.nickname,
-        pfp: req.user.pfp,
-        permissions: perms
-    });
+router.get('/chat/me', authenticate, async (req, res, next) => {
+    // Previously called without a try/catch, so a failure in
+    // getUserPermissions() would go completely unhandled.
+    try {
+        const perms = await getUserPermissions(req.user.username);
+        res.json({
+            username: req.user.username,
+            nickname: req.user.nickname,
+            pfp: req.user.pfp,
+            permissions: perms
+        });
+    } catch (e) { next(e); }
 });
 
 module.exports = router;

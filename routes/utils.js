@@ -6,16 +6,24 @@ const path = require('path');
 const fs = require('fs');
 const { v4: uuidv4 } = require('uuid');
 const { fileTypeFromFile } = require('file-type');
-const db = require('../db'); 
 const { authenticate } = require('../middleware/auth');
 const { ssrfSafeLookup } = require('../middleware/ssrf');
 const { logger } = require('../logger');
 
 const UPLOAD_DIR = '/home/kingnullboy/nwusrdata/uploads';
+// Make sure the target directory actually exists before anything tries to
+// copy a file into it, instead of failing on the first upload.
+fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+
 const upload = multer({ dest: '/tmp', limits: { fileSize: 5 * 1024 * 1024 } });
 
+// Public by design.
 router.get('/ip', (req, res) => res.json({ ip: req.ip.replace('::ffff:', '') }));
 
+// Public CORS/SSRF-safe proxy — intentionally unauthenticated, left exactly
+// as designed. ssrfSafeLookup (middleware/ssrf.js) is unchanged and still
+// blocks loopback/link-local/private/reserved destinations at DNS-resolution
+// time, so this can't be used to reach internal services.
 router.get('/cors', async (req, res, next) => {
     try {
         const target = req.query.url;
@@ -44,7 +52,9 @@ router.post('/upload', authenticate, upload.single('image'), async (req, res, ne
         fs.copyFileSync(req.file.path, path.join(UPLOAD_DIR, finalName));
         res.json({ url: `/api/uploads/${finalName}` });
     } catch (e) { next(e); }
-    finally { if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path); }
+    finally {
+        if (req.file && fs.existsSync(req.file.path)) fs.unlinkSync(req.file.path);
+    }
 });
 
 module.exports = router;

@@ -6,6 +6,8 @@ const path = require('path');
 const { execSync } = require('child_process');
 const db = require('./db');
 
+const MIN_PASSWORD_LENGTH = 6;
+
 (async () => {
     const screen = blessed.screen({
         smartCSR: true,
@@ -108,22 +110,85 @@ const db = require('./db');
         screen.render();
     }
 
-    function ask(label) {
+    // Any promise rejection that isn't caught somewhere below would
+    // otherwise kill the whole TUI silently. Surface it in the log instead.
+    process.on('unhandledRejection', (err) => {
+        notify(`Unhandled error: ${err instanceof Error ? err.message : err}`);
+    });
+
+    // Replaces blessed.prompt with a textbox we control directly, so we can
+    // mask password input with `censor: true` — the original prompt echoed
+    // passwords in plain text as they were typed, visible on screen (and in
+    // terminal scrollback / screen recordings).
+    function ask(label, { mask = false } = {}) {
         return new Promise(resolve => {
-            const prompt = blessed.prompt({
+            const box = blessed.box({
+                parent: screen,
+                border: 'line',
+                height: 4,
+                width: '50%',
+                top: 'center',
+                left: 'center',
+                label: ' Input '
+            });
+
+            blessed.text({
+                parent: box,
+                top: 0,
+                left: 1,
+                content: label
+            });
+
+            const input = blessed.textbox({
+                parent: box,
+                top: 1,
+                left: 1,
+                right: 1,
+                height: 1,
+                inputOnFocus: true,
+                censor: mask,
+                style: { fg: 'white' }
+            });
+
+            const finish = (value) => {
+                box.destroy();
+                screen.render();
+                menu.focus();
+                resolve((value || '').trim());
+            };
+
+            input.on('submit', finish);
+            input.on('cancel', () => finish(''));
+            input.key(['escape'], () => input.cancel());
+
+            screen.render();
+            input.focus();
+            input.readInput();
+        });
+    }
+
+    function askPassword(label) {
+        return ask(label, { mask: true });
+    }
+
+    // Yes/No confirmation for destructive actions (ban/delete). Defaults to
+    // "no" on Escape/close so an accidental keypress can't confirm.
+    function confirm(message) {
+        return new Promise(resolve => {
+            const box = blessed.question({
                 parent: screen,
                 border: 'line',
                 height: 'shrink',
                 width: '50%',
                 top: 'center',
                 left: 'center',
-                keys: true,
-                vi: true
+                label: ' Confirm '
             });
 
-            prompt.input(label, '', (_, value) => {
-                resolve((value || '').trim());
+            box.ask(message, (err, value) => {
+                menu.focus();
                 screen.render();
+                resolve(!!value);
             });
         });
     }
@@ -165,28 +230,44 @@ const db = require('./db');
     // ---------- USER ACTIONS ----------
     async function createUser() {
         const username = await ask('Username:');
-        const password = await ask('Password:');
-        const nickname = await ask('Nickname:');
+        if (!username) { notify('Cancelled: username required'); return; }
 
-        if (!username || !password || !nickname) {
-            notify('Missing fields');
+        const password = await askPassword('Password:');
+        if (!password || password.length < MIN_PASSWORD_LENGTH) {
+            notify(`Cancelled: password must be at least ${MIN_PASSWORD_LENGTH} characters`);
             return;
         }
 
+        const nickname = await ask('Nickname:');
+        if (!nickname) { notify('Cancelled: nickname required'); return; }
+
         const hash = await bcrypt.hash(password, 10);
 
-        await db.query(
-            `INSERT INTO users (username, password, nickname, version, pfp)
-             VALUES ($1, $2, $3, 1, 'default.png')`,
-            [username, hash, nickname]
-        );
-
-        notify(`User created: ${username}`);
+        try {
+            await db.query(
+                `INSERT INTO users (username, password, nickname, version, pfp)
+                 VALUES ($1, $2, $3, 1, 'default.png')`,
+                [username, hash, nickname]
+            );
+            notify(`User created: ${username}`);
+        } catch (e) {
+            if (e.code === '23505') { // unique_violation on username PK
+                notify(`Username already taken: ${username}`);
+            } else {
+                throw e;
+            }
+        }
     }
 
     async function resetPassword() {
         const username = await ask('Username:');
-        const password = await ask('New password:');
+        if (!username) { notify('Cancelled: username required'); return; }
+
+        const password = await askPassword('New password:');
+        if (!password || password.length < MIN_PASSWORD_LENGTH) {
+            notify(`Cancelled: password must be at least ${MIN_PASSWORD_LENGTH} characters`);
+            return;
+        }
 
         const hash = await bcrypt.hash(password, 10);
 
@@ -200,6 +281,10 @@ const db = require('./db');
 
     async function banUser() {
         const username = await ask('Username:');
+        if (!username) { notify('Cancelled: username required'); return; }
+
+        const ok = await confirm(`Ban "${username}"? This revokes all their active sessions.`);
+        if (!ok) { notify('Cancelled'); return; }
 
         const res = await db.query(
             'UPDATE users SET version = version + 1 WHERE username = $1',
@@ -211,6 +296,7 @@ const db = require('./db');
 
     async function unbanUser() {
         const username = await ask('Username:');
+        if (!username) { notify('Cancelled: username required'); return; }
 
         const res = await db.query(
             'UPDATE users SET version = 1 WHERE username = $1',
@@ -222,6 +308,10 @@ const db = require('./db');
 
     async function deleteUser() {
         const username = await ask('Username:');
+        if (!username) { notify('Cancelled: username required'); return; }
+
+        const ok = await confirm(`Permanently delete "${username}" and all their posts? This cannot be undone.`);
+        if (!ok) { notify('Cancelled'); return; }
 
         const res = await db.query(
             'DELETE FROM users WHERE username = $1',
@@ -266,6 +356,9 @@ const db = require('./db');
             notify('Invalid fortune number');
             return;
         }
+
+        const ok = await confirm(`Delete fortune [${idx + 1}]: "${fortunes[idx]}"?`);
+        if (!ok) { notify('Cancelled'); return; }
 
         const removed = fortunes.splice(idx, 1);
         saveFortunes(fortunes);

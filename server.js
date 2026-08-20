@@ -1,10 +1,10 @@
 const express = require('express');
 const { Server } = require("socket.io");
 const cookie = require('cookie');
-const jwt = require('jsonwebtoken');
 const { v4: uuidv4 } = require('uuid');
 const db = require('./db');
 const { logger } = require('./logger');
+const { verifySession } = require('./middleware/auth');
 
 // 1. IMPORT ALL ROUTERS
 const authRoutes = require('./routes/auth');
@@ -14,10 +14,21 @@ const toolRoutes = require('./routes/utils');
 
 const app = express();
 const server = require('http').createServer(app);
-const SECRET_KEY = process.env.SECRET_KEY || 'your-fallback-secret';
+
+// 2. PROCESS-LEVEL SAFETY NETS
+// Without these, an unhandled rejection is just a warning (or a silent
+// crash on newer Node versions) and an uncaught exception can leave the
+// process in a broken half-alive state instead of restarting cleanly.
+process.on('unhandledRejection', (reason) => {
+    logger.error(`Unhandled Promise Rejection: ${reason instanceof Error ? reason.stack : reason}`);
+});
+process.on('uncaughtException', (err) => {
+    logger.error(`Uncaught Exception: ${err.stack}`);
+    process.exit(1);
+});
 
 // 3. MIDDLEWARE
-app.use(express.json());
+app.use(express.json({ limit: '1mb' }));
 
 // 4. MOUNT API ROUTES
 app.use('/api', authRoutes);
@@ -34,6 +45,9 @@ const io = new Server(server, {
 app.set('socketio', io);
 
 // 6. CHAT SOCKET AUTHENTICATION
+// Uses the same verifySession() logic as the HTTP auth middleware
+// (signature check + session-revocation/version check), so a session
+// that's been revoked over HTTP can't stay connected over a websocket.
 io.use(async (socket, next) => {
     try {
         const cookies = cookie.parse(socket.handshake.headers.cookie || '');
@@ -41,21 +55,15 @@ io.use(async (socket, next) => {
 
         if (!token) return next(new Error('Unauthorized: No token'));
 
-        jwt.verify(token, SECRET_KEY, async (err, decoded) => {
-            if (err) return next(new Error('Unauthorized: Invalid token'));
+        const result = await verifySession(token);
+        if (result.status !== 'ok') {
+            return next(new Error('Unauthorized: Invalid or expired session'));
+        }
 
-            const userRes = await db.query(
-                'SELECT username, pfp, nickname FROM users WHERE username = $1', 
-                [decoded.username]
-            );
-
-            if (userRes.rows.length > 0) {
-                socket.user = userRes.rows[0];
-                return next();
-            }
-            next(new Error('Unauthorized: User not found'));
-        });
+        socket.user = result.user;
+        next();
     } catch (err) {
+        logger.error(`Socket Auth Error: ${err.message}`);
         next(new Error('Internal Auth Error'));
     }
 });
@@ -66,7 +74,7 @@ io.on('connection', (socket) => {
     logger.info(`NullChat: ${username} connected.`);
 
     socket.on('join_channel', (channelId) => {
-        socket.rooms.forEach(room => { if(room !== socket.id) socket.leave(room); });
+        socket.rooms.forEach(room => { if (room !== socket.id) socket.leave(room); });
         socket.join(`chan_${channelId}`);
     });
 
@@ -97,8 +105,28 @@ io.on('connection', (socket) => {
     socket.on('disconnect', () => logger.info(`NullChat: ${username} disconnected.`));
 });
 
-// 8. START SERVER
-const PORT = 3000;
-server.listen(PORT, '0.0.0.0', () => {
-    logger.info(`NullAPIs active on port ${PORT}`);
+// 8. CENTRAL ERROR HANDLER
+// Routes call next(e) on unexpected failures. Without a handler here,
+// Express's default handler sends an HTML page (and, outside production,
+// a full stack trace) straight to the client. This logs the full error
+// server-side and returns a clean, non-leaky JSON error instead.
+app.use((err, req, res, next) => {
+    logger.error(`Unhandled route error [${req.method} ${req.originalUrl}]: ${err.stack || err.message}`);
+    if (res.headersSent) return next(err);
+    res.status(err.status || 500).json({ error: "Internal server error" });
 });
+
+// 9. START SERVER
+// db.initDB() creates/verifies the schema — it was defined in db.js but
+// never actually called anywhere, so it never ran.
+const PORT = process.env.PORT || 3000;
+db.initDB()
+    .then(() => {
+        server.listen(PORT, '0.0.0.0', () => {
+            logger.info(`NullAPIs active on port ${PORT}`);
+        });
+    })
+    .catch((err) => {
+        logger.error(`Failed to start server: ${err.message}`);
+        process.exit(1);
+    });
