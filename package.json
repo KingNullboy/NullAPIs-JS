@@ -1,4 +1,9 @@
 {
+  "main": "admin.js",
+  "scripts": {
+    "start": "node admin.js",
+    "admin": "node admin.js"
+  },
   "dependencies": {
     "async-lock": "^1.4.1",
     "axios": "^1.15.0",
