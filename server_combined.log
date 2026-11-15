@@ -879,3 +879,75 @@
 [2026-09-30T02:51:47.781Z] INFO: NullAPIs active on port 3000
 [2026-09-30T18:16:47.170Z] INFO: PostgreSQL connected and tables verified.
 [2026-09-30T18:16:47.185Z] INFO: NullAPIs active on port 3000
+[2026-10-02T22:51:59.382Z] INFO: PostgreSQL connected and tables verified.
+[2026-10-02T22:51:59.402Z] INFO: NullAPIs active on port 3000
+[2026-10-05T22:58:23.961Z] INFO: PostgreSQL connected and tables verified.
+[2026-10-05T22:58:23.980Z] INFO: NullAPIs active on port 3000
+[2026-10-05T23:14:44.409Z] INFO: PostgreSQL connected and tables verified.
+[2026-10-05T23:14:44.430Z] INFO: NullAPIs active on port 3000
+[2026-10-05T23:17:03.620Z] INFO: PostgreSQL connected and tables verified.
+[2026-10-05T23:17:03.643Z] INFO: NullAPIs active on port 3000
+[2026-10-05T23:19:33.710Z] INFO: PostgreSQL connected and tables verified.
+[2026-10-05T23:19:33.732Z] INFO: NullAPIs active on port 3000
+[2026-10-05T23:24:12.153Z] INFO: PostgreSQL connected and tables verified.
+[2026-10-05T23:24:12.172Z] INFO: NullAPIs active on port 3000
+[2026-10-05T23:24:44.422Z] INFO: PostgreSQL connected and tables verified.
+[2026-10-05T23:24:44.442Z] INFO: NullAPIs active on port 3000
+[2026-10-06T00:59:57.475Z] INFO: PostgreSQL connected and tables verified.
+[2026-10-06T00:59:57.512Z] INFO: NullAPIs active on port 3000
+[2026-10-06T01:24:39.115Z] INFO: PostgreSQL connected and tables verified.
+[2026-10-06T01:24:39.136Z] INFO: NullAPIs active on port 3000
+[2026-10-06T22:18:18.517Z] INFO: PostgreSQL connected and tables verified.
+[2026-10-06T22:18:18.535Z] INFO: NullAPIs active on port 3000
+[2026-10-06T23:01:17.065Z] INFO: PostgreSQL connected and tables verified.
+[2026-10-06T23:01:17.083Z] INFO: NullAPIs active on port 3000
+[2026-10-18T05:27:35.870Z] INFO: PostgreSQL connected and tables verified.
+[2026-10-18T05:27:35.885Z] INFO: NullAPIs active on port 3000
+[2026-10-19T00:00:34.798Z] INFO: PostgreSQL connected and tables verified.
+[2026-10-19T00:00:34.812Z] INFO: NullAPIs active on port 3000
+[2026-10-19T01:27:15.943Z] INFO: PostgreSQL connected and tables verified.
+[2026-10-19T01:27:15.960Z] INFO: NullAPIs active on port 3000
+[2026-10-20T21:05:06.360Z] INFO: PostgreSQL connected and tables verified.
+[2026-10-20T21:05:06.378Z] INFO: NullAPIs active on port 3000
+[2026-10-26T16:49:36.316Z] INFO: PostgreSQL connected and tables verified.
+[2026-10-26T16:49:36.330Z] INFO: NullAPIs active on port 3000
+[2026-10-27T17:10:52.889Z] INFO: PostgreSQL connected and tables verified.
+[2026-10-27T17:10:52.898Z] INFO: NullAPIs active on port 3000
+[2026-11-02T13:53:33.931Z] INFO: PostgreSQL connected and tables verified.
+[2026-11-02T13:53:33.988Z] INFO: NullAPIs active on port 3000
+[2026-11-06T16:19:43.889Z] INFO: PostgreSQL connected and tables verified.
+[2026-11-06T16:19:43.963Z] INFO: NullAPIs active on port 3000
+[2026-11-09T14:28:08.553Z] INFO: PostgreSQL connected and tables verified.
+[2026-11-09T14:28:08.597Z] INFO: NullAPIs active on port 3000
+[2026-11-09T14:33:00.136Z] INFO: PostgreSQL connected and tables verified.
+[2026-11-09T14:33:00.150Z] INFO: NullAPIs active on port 3000
+[2026-11-09T19:26:05.570Z] INFO: PostgreSQL connected and tables verified.
+[2026-11-09T19:26:05.613Z] INFO: NullAPIs active on port 3000
+[2026-11-11T04:31:13.031Z] INFO: PostgreSQL connected and tables verified.
+[2026-11-11T04:31:13.098Z] INFO: NullAPIs active on port 3000
+[2026-11-12T19:51:46.903Z] INFO: PostgreSQL connected and tables verified.
+[2026-11-12T19:51:46.917Z] INFO: NullAPIs active on port 3000
+[2026-11-13T01:28:25.714Z] INFO: PostgreSQL connected and tables verified.
+[2026-11-13T01:28:25.777Z] INFO: NullAPIs active on port 3000
+[2026-11-14T23:49:33.684Z] INFO: PostgreSQL connected and tables verified.
+[2026-11-14T23:49:33.695Z] INFO: NullAPIs active on port 3000
+[2026-11-15T00:05:05.162Z] WARN: Login failed attempt for username: invalid
+[2026-11-15T00:11:02.990Z] WARN: Login failed attempt for username: knb2012
+[2026-11-15T00:12:24.210Z] WARN: Login failed attempt for username: knb2012
+[2026-11-15T00:12:37.108Z] WARN: Login failed attempt for username: knb2012
+[2026-11-15T00:14:44.475Z] INFO: PostgreSQL connected and tables verified.
+[2026-11-15T00:14:44.485Z] INFO: NullAPIs active on port 3000
+[2026-11-15T00:14:51.939Z] INFO: Login diagnostic for knb2012: userFound=true, passwordMatches=false
+[2026-11-15T00:14:51.940Z] WARN: Login failed attempt for username: knb2012
+[2026-11-15T00:16:14.070Z] INFO: Login diagnostic for knb2012: userFound=true, passwordMatches=true
+[2026-11-15T00:16:14.075Z] INFO: Login successful: knb2012
+[2026-11-15T00:20:31.531Z] INFO: Cookie Cloud: API token created for knb2012
+[2026-11-15T00:21:10.658Z] INFO: Cookie Cloud: API token revoked by knb2012
+[2026-11-15T00:21:40.333Z] INFO: Cookie Cloud: Save updated for knb2012, revision 1
+[2026-11-15T00:43:19.769Z] INFO: Cookie Cloud: API token created for knb2012
+[2026-11-15T00:43:40.740Z] INFO: Cookie Cloud: Save updated for knb2012, revision 2
+[2026-11-15T01:18:00.085Z] INFO: Cookie Cloud: Save updated for knb2012, revision 3
+[2026-11-15T01:32:21.543Z] INFO: Cookie Cloud: Save updated for knb2012, revision 4
+[2026-11-15T01:34:34.496Z] INFO: PostgreSQL connected and tables verified.
+[2026-11-15T01:34:34.508Z] INFO: NullAPIs active on port 3000
+[2026-11-15T01:34:54.066Z] INFO: Cookie Cloud: API token created for knb2012

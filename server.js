@@ -1,6 +1,6 @@
 const express = require('express');
 const { Server } = require("socket.io");
-const cookie = require('cookie');
+const cookieRoutes = require('./routes/cookie');
 const { v4: uuidv4 } = require('uuid');
 const db = require('./db');
 const { logger } = require('./logger');
@@ -28,13 +28,14 @@ process.on('uncaughtException', (err) => {
 });
 
 // 3. MIDDLEWARE
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '2mb' }));
 
 // 4. MOUNT API ROUTES
 app.use('/api', authRoutes);
 app.use('/api', chatRoutes);
 app.use('/api', socialRoutes);
 app.use('/api', toolRoutes);
+app.use('/api/cookie', cookieRoutes);
 
 // 5. CHAT SOCKET.IO SETUP
 const io = new Server(server, {
