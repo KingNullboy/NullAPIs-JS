@@ -97,7 +97,7 @@ function requireScope(scope) {
         // Normal NullWeb sessions have full Cookie Cloud permissions.
         if (!req.cookieTokenId) return next();
 
-        if (!req.cookieScopes.includes(scope)) {
+        if (!Array.isArray(req.cookieScopes) || !req.cookieScopes.includes(scope)) {
             return res.status(403).json({
                 error: 'Insufficient token permissions',
                 required: scope
@@ -119,7 +119,7 @@ router.get('/me', authenticate, (req, res) => {
 });
 
 // GET /api/cookie/status
-router.get('/status', cookieAuth, async (req, res, next) => {
+router.get('/status', cookieAuth, requireScope("save:read"), async (req, res, next) => {
     try {
         const result = await db.query(
             `SELECT revision, save_hash, updated_at
