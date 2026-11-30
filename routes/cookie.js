@@ -1,4 +1,3 @@
-
 // can i has a cookie
 const express = require('express');
 const crypto = require('crypto');
