@@ -45,7 +45,7 @@ router.post('/upload', authenticate, upload.single('image'), async (req, res, ne
     if (!req.file) return res.status(400).json({ error: "No file provided" });
     try {
         const type = await fileTypeFromFile(req.file.path);
-        const allowed = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
+        const allowed = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', };
         if (!type || !allowed[type.mime]) throw new Error("INVALID_FORMAT");
 
         const finalName = `${uuidv4()}.${allowed[type.mime]}`;
